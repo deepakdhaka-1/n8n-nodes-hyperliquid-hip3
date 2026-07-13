@@ -45,7 +45,7 @@ export class HyperliquidHip3Client {
     this.baseUrl = isMainnet
       ? 'https://api.hyperliquid.xyz'
       : 'https://api.hyperliquid-testnet.xyz';
-    this.userAddress = masterAddress || this.wallet.address;
+    this.userAddress = vaultAddress || masterAddress || this.wallet.address;
     this.vaultAddress = vaultAddress || null;
   }
 
