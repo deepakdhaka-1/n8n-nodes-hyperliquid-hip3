@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-hyperliquid-hip3",
-  "version": "0.1.0",
+  "version": "1.0.6",
   "description": "n8n community node for Hyperliquid HIP-3 builder-deployed perpetual DEXes (e.g. xyz:XYZ100). Trade custom perps on Hyperliquid.",
   "keywords": [
     "n8n-community-node-package",
@@ -36,7 +36,9 @@
     "lintfix": "eslint nodes credentials --ext .ts --fix",
     "prepublishOnly": "echo skip"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "n8n": {
     "n8nNodesApiVersion": 1,
     "credentials": [

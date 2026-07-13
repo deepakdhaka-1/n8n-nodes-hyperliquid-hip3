@@ -1,187 +1,102 @@
-# n8n-nodes-hyperliquid-hip3
+# ⚡ n8n Community Node for Hyperliquid HIP-3 DEXes
 
-This is an n8n community node for integrating with **Hyperliquid HIP-3 builder-deployed perpetual DEXes** — custom perp markets deployed by builders on top of Hyperliquid infrastructure (e.g. `xyz:XYZ100`).
+[![npm version](https://img.shields.io/npm/v/n8n-nodes-hyperliquid-hip3.svg?style=flat-high)](https://www.npmjs.com/package/n8n-nodes-hyperliquid-hip3)
+[![License](https://img.shields.io/badge/License-BUSL--1.1-blue.svg)](https://spdx.org/licenses/BUSL-1.1.html)
+[![n8n Compatibility](https://img.shields.io/badge/n8n-Community%20Node-orange.svg)](https://docs.n8n.io/integrations/community-nodes/)
 
-> ⚠️ **This node is for HIP-3 assets only.** For standard Hyperliquid perpetuals (BTC, ETH, SOL, etc.), use the [n8n-nodes-hyperliquid](https://www.npmjs.com/package/n8n-nodes-hyperliquid) node instead.
+Supercharge your n8n workflows with direct integration to **Hyperliquid HIP-3 builder-deployed perpetual DEXes** (e.g., `xyz`, `flx`, etc.). Seamlessly manage custom perp futures markets, check user balances, handle leverage parameters, and automate trades directly in n8n.
 
----
-
-## What is HIP-3?
-
-[HIP-3 (Builder-Deployed Perpetuals)](https://hyperliquid.gitbook.io/hyperliquid-docs/hyperliquid-improvement-proposals-hips/hip-3-builder-deployed-perpetuals) allows anyone to deploy their own perpetual futures markets on Hyperliquid. Assets on these DEXes use a `dex:SYMBOL` naming convention (e.g. `xyz:XYZ100`).
-
-This node handles the `dex` scoping automatically — you enter just the symbol (e.g. `XYZ100`) and the node prefixes it with the DEX name configured in your credentials.
+> 💡 **Looking for standard Hyperliquid perpetuals (BTC, ETH, etc.)?**  
+> Use the [n8n-nodes-hyperliquid](https://www.npmjs.com/package/n8n-nodes-hyperliquid) node instead.
 
 ---
 
-## Features
+## 🔍 How Scoping Works (Auto-Prefixing)
 
-### Order Operations
-- **Place Market Order** — Execute market orders with slippage protection
-- **Place Limit1 Order** — Place limit orders with GTC, IOC, or Post Only (ALO) time-in-force
-- **Place Take Profit** — Set take profit trigger orders
-- **Place Stop Loss** — Set stop loss trigger orders
-- **Modify Order** — Modify an existing open order
-- **Cancel Order** — Cancel a specific order by ID
-- **Cancel by Client ID** — Cancel an order using a client-assigned order ID
-- **Cancel All Orders** — Cancel all open orders on this DEX
-- **Schedule Cancel** — Schedule a future cancel-all
-- **Get Open Orders** — Retrieve all currently open orders on this DEX
-- **Get Order Status** — Look up a specific order by ID
-- **Get Order History** — Retrieve historical fills/trades
-- **Get Historical Orders** — Retrieve all historical orders
+HIP-3 assets are registered on the chain in a `dex:SYMBOL` format. This node handles the scoping context dynamically so you do not have to double-prefix.
 
-### Position Operations
-- **Get Open Positions** — View all current positions with PnL data
-- **Close Position** — Close a position with a market order
-- **Update Leverage** — Modify leverage (with automatic `onlyIsolated` validation)
-- **Update Isolated Margin** — Add or remove margin from an isolated position
-- **Get Trade History** — View historical trades
+```
+[Your n8n Node] ────────► Input Symbol: "XYZ100"
+                                │
+                       (Auto-prefixes symbol)
+                                ▼
+                       Node Sends: "xyz:XYZ100" ────────► [Hyperliquid API]
+```
 
-### Account Operations
-- **Get Balance** — View account value and withdrawable amount
-- **Get Margin Summary** — Detailed margin information
-- **Get User Funding** — Historical funding payments
-- **Get User Fees** — Fee rates and schedule
-
-### Market Data
-- **Get All Prices** — Mid prices for all assets on this DEX
-- **Get Asset Price** — Price for a specific asset
-- **Get Asset Metadata** — Asset specs (`szDecimals`, `maxLeverage`, `onlyIsolated`)
-- **Get Meta And Asset Contexts** — Metadata with mark price, OI, and funding
-- **Get Order Book** — L2 order book data
-- **Get Candle Snapshot** — OHLCV candle history
-- **Get Funding History** — Historical funding rates
-- **Get Predicted Fundings** — Predicted next funding rates
-- **Get Recent Trades** — Recent trade feed
-- **List All DEXes** — Discover all available HIP-3 builder-deployed DEXes
-- **Get DEX LiBUSL-1.1s** — Leverage caps and position liBUSL-1.1s for this DEX
+* **Dynamic Prefixing:** Simply type `XYZ100`. The node reads your set credentials and automatically formats it to `xyz:XYZ100`.
+* **Smart Detection:** Already inputting `xyz:XYZ100`? The node detects the existing colon and passes it directly without re-prefixing.
 
 ---
 
-## Installation
+## 🚀 Key Features
 
-### In n8n
+### 📈 Order Management
+* **Market Order:** Execute market buy / sell with custom slippage protection.
+* **Limit Order:** Place orders with *GTC* (Good Till Cancel), *IOC* (Immediate or Cancel), or *ALO* (Post Only) execution parameters.
+* **Take Profit (TP) & Stop Loss (SL):** Configure conditional trigger orders (always set to reduce-only automatically).
+* **Cancel Orders:** Terminate orders by ID, Client ID (`cloid`), or cancel all open orders on target DEX.
+* **Open & Historical Orders:** Query status endpoints for open resting orders or historic reports.
 
-1. Go to **Settings** → **Community Nodes**
-2. Select **Install**
-3. Enter `n8n-nodes-hyperliquid-hip3`
-4. Agree to the risks and click **Install**
+### 💼 Position & Margin Control
+* **Get Positions:** View active positions, entry prices, leverage status, and real-time open PnL.
+* **Modify Leverage:** Set custom leverage parameters (includes automatic API checks for isolated-only assets).
+* **Update Margin:** Easily inject or retrieve isolated margin from open positions.
 
-### Manual Installation
+### 📊 Market & Account Data
+* **Market Contexts:** Retrieve mark price, open interest (OI), and dynamic daily funding metrics.
+* **Order Books:** Check live L2 order book levels.
+* **OHLCV Candles:** Fetch historic candle snapshots for customized intervals (e.g., `1m`, `5m`, `1h`, `1d`).
 
+---
+
+## 🛠️ Installation
+
+### Option A: From n8n Admin Panel (e.g. Cloud/Desktop)
+1. Go to **Settings** → **Community Nodes** in your n8n interface.
+2. Click **Install**.
+3. Under *NPM Package Name*, enter: `n8n-nodes-hyperliquid-hip3`
+4. Confirm installation terms.
+
+### Option B: Local/Docker command line
+Navigate to your n8n installation directory and execute:
 ```bash
 npm install n8n-nodes-hyperliquid-hip3
 ```
 
 ---
 
-## Credentials
+## 🔑 Credentials Setup
 
-This node uses its own credential type — **Hyperliquid HIP-3 API** — which is completely separate from the standard Hyperliquid node credentials.
+Add a new credential of type **Hyperliquid HIP-3 API** inside n8n:
 
-### Configuration Fields
-
-| Field | Required | Description |
-|-------|----------|-------------|
-| **DEX Name** | ✅ | The builder-deployed DEX identifier (e.g. `xyz`). Assets are automatically prefixed as `dex:SYMBOL`. |
-| **Wallet Type** | ✅ | `API Wallet (Agent)` — recommended. Cannot withdraw. Or `Main Wallet` — full access. |
-| **Private Key** | ✅ | 64 hex characters with `0x` prefix. Encrypted at rest using AES-256. |
-| **Master Wallet Address** | ✅ (agent only) | The master account address that authorized this API wallet. |
-| **Network** | ✅ | `Mainnet` or `Testnet`. |
-| **Vault Address** | ❌ | Optional. For subaccount/vault trading. |
-
-### Wallet Types
-
-1. **API Wallet (Agent) — Recommended**
-   - Generate a new Ethereum keypair
-   - Approve it as an agent in [app.hyperliquid.xyz](https://app.hyperliquid.xyz) → API settings
-   - Use the agent's private key with your master wallet address
-   - Cannot withdraw funds — safe for automated systems
-
-2. **Main Wallet**
-   - Use your main wallet's private key directly
-   - Can trade and withdraw — not recommended for automation
+| Field | Required | Description | Example |
+| :--- | :---: | :--- | :--- |
+| **DEX Name** | Yes | Name of the builder-deployed perpetual DEX | `xyz` |
+| **Wallet Type** | Yes | Trade using an **API Agent** (recommended) or the **Main Wallet** | `API Wallet (Agent)` |
+| **Private Key** | Yes | 64-character private key with `0x` prefix | `0x327a554...` |
+| **Master Address** | Yes* | Master wallet address (Only required if using Agent Wallet) | `0x10c2359...` |
+| **Network** | Yes | Connect to Hyperliquid standard L1 exchanges | `Mainnet` / `Testnet` |
 
 ---
 
-## Asset Naming
+## ⚡ Developer Guide
 
-HIP-3 assets use the format `dex:SYMBOL`. In this node, you only enter the **symbol** — the DEX prefix is added automatically from credentials.
-
-| You enter | Node sends to API |
-|-----------|-------------------|
-| `XYZ100` | `xyz:XYZ100` |
-| `ABC` | `xyz:ABC` |
-
-If you paste a fully-prefixed coin (e.g. `xyz:XYZ100`), the node will detect the colon and skip re-prefixing.
-
----
-
-## Important Notes for HIP-3 Assets
-
-- **`onlyIsolated`** — Many HIP-3 assets only support isolated margin. The node checks this automatically when you call `Update Leverage` and throws a clear error if you try to set cross margin on an isolated-only asset.
-- **`maxLeverage`** — HIP-3 assets often have lower max leverage than standard perps. Use `Get Asset Metadata` to check before placing orders.
-- **`szDecimals`** — Lot size precision varies per asset. Check metadata to avoid size precision errors.
-
----
-
-## Security
-
-- Private keys are encrypted using AES-256-CBC before database storage
-- API wallets are strongly recommended — they cannot withdraw funds
-- The node validates private key format (`0x` + 64 hex chars) before any API call
-- Uses EIP-712 typed data signing with chain ID 1337 to prevent replay attacks
-
----
-
-## API Reference
-
-This node interacts with:
-
-- **Exchange API** (`/exchange`) — For trading operations (requires EIP-712 signing)
-- **Info API** (`/info`) — For querying data (no signing required)
-
-All dex-scoped info calls automatically include `"dex": "<dexName>"` in the request payload.
-
----
-
-## Development
+If you want to run or test modifications locally:
 
 ```bash
-# Install dependencies
+# 1. Install dependencies
 npm install
 
-# Build
+# 2. Build files
 npm run build
 
-# Development mode with watch
-npm run dev
-
-# Lint
-npm run lint
-```
-
-### Testing with n8n
-
-```bash
+# 3. Path references configuration
 export N8N_CUSTOM_EXTENSIONS="/path/to/n8n-nodes-hyperliquid-hip3"
 n8n start
 ```
 
 ---
 
-## Resources
+## 📝 License
 
-- [Hyperliquid Documentation](https://hyperliquid.gitbook.io/hyperliquid-docs/)
-- [HIP-3 Builder-Deployed Perpetuals](https://hyperliquid.gitbook.io/hyperliquid-docs/hyperliquid-improvement-proposals-hips/hip-3-builder-deployed-perpetuals)
-- [Hyperliquid API Docs](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api)
-- [Hyperliquid Python SDK (HIP-3 examples)](https://github.com/hyperliquid-dex/hyperliquid-python-sdk)
-- [n8n Community Nodes](https://docs.n8n.io/integrations/community-nodes/)
-- [Standard Hyperliquid n8n Node](https://www.npmjs.com/package/n8n-nodes-hyperliquid)
-
----
-
-## License
-
-BUSL-1.1
+Distributed under [BUSL-1.1](https://spdx.org/licenses/BUSL-1.1.html) license.
