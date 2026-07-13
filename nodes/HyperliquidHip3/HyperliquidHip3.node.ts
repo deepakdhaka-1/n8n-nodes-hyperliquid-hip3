@@ -540,16 +540,20 @@ export class HyperliquidHip3 implements INodeType {
      * Resolve asset index for a HIP-3 asset.
      *
      * HIP-3 asset indexes are NOT the position in the DEX meta array.
-     * They are: 11000 + position_in_dex_meta
+     * They are: 110000 + position_in_dex_meta
      *
-     * e.g. XYZ100 at position 0 in xyz meta → asset index 11000
-     *      TSLA   at position 1 in xyz meta → asset index 11001
+     * e.g. XYZ100 at position 0 in xyz meta → asset index 110000
+     *      TSLA   at position 1 in xyz meta → asset index 110001
      *
      * Using the raw position (0, 1, 2...) would map to native Hyperliquid
      * assets (BTC, ETH, etc.) causing orders to land on the wrong coin.
      */
-    const HIP3_ASSET_OFFSET = 11000;
+    const HIP3_ASSET_OFFSET = 110000;
 
+    /**
+     * Returns the HIP-3 global asset index used for ORDER actions:
+     * order, cancel, cancelByCloid, modify → 110000 + positionInDexMeta
+     */
     const getAssetIndex = (symbol: string): number => {
       const coin = client.formatCoin(symbol); // "XYZ100" → "xyz:XYZ100"
       const positionInDexMeta = meta.universe.findIndex(
@@ -564,6 +568,28 @@ export class HyperliquidHip3 implements INodeType {
       }
       // HIP-3 global asset index = 11000 + position in this DEX's meta universe
       return HIP3_ASSET_OFFSET + positionInDexMeta;
+    };
+
+    /**
+     * Returns the RAW DEX position index (0-based) used for ACCOUNT actions:
+     * updateLeverage, updateIsolatedMargin → positionInDexMeta (NO offset)
+     *
+     * Hyperliquid's leverage/margin API resolves HIP-3 assets by their
+     * position in the DEX meta array, not by the 11000+ order index.
+     */
+    const getRawAssetIndex = (symbol: string): number => {
+      const coin = client.formatCoin(symbol);
+      const positionInDexMeta = meta.universe.findIndex(
+        (asset) => asset.name.toUpperCase() === coin.toUpperCase(),
+      );
+      if (positionInDexMeta === -1) {
+        const available = meta.universe.map((a) => a.name).join(', ');
+        throw new NodeOperationError(
+          this.getNode(),
+          `Unknown asset "${coin}" on DEX "${dexName}". Available assets: ${available}`,
+        );
+      }
+      return positionInDexMeta; // raw position, no HIP-3 offset
     };
 
     const formatNumber = (value: number): string =>
@@ -834,7 +860,7 @@ export class HyperliquidHip3 implements INodeType {
 
             result = await client.exchange({
               type: 'updateLeverage',
-              asset: getAssetIndex(symbol),
+              asset: getRawAssetIndex(symbol), // raw DEX position index, NOT 11000+offset
               isCross: marginMode === 'cross',
               leverage,
             });
@@ -847,7 +873,7 @@ export class HyperliquidHip3 implements INodeType {
 
             result = await client.exchange({
               type: 'updateIsolatedMargin',
-              asset: getAssetIndex(symbol),
+              asset: getRawAssetIndex(symbol), // raw DEX position index, NOT 11000+offset
               isBuy: positionSide === 'long',
               ntli: marginDelta,
             });
